@@ -21,6 +21,7 @@ from collections import Counter
 from pathlib import Path
 
 from research import config  # keep before anything that imports cognee
+from research import metrics
 from research.knowledge import store
 
 STATE = config.DATA_DIR / "ingest_state.json"
@@ -56,7 +57,13 @@ async def main(files: list[Path], reset: bool, force: bool, limit: int | None) -
 
         print(f"\n>>> {f.name}")
         try:
-            stats = await store.ingest_document(f)
+            async with metrics.ameasure("ingest", file=f.name) as m:
+                stats = await store.ingest_document(f)
+                m.set(pages=stats.get("pages"), chunks=stats.get("chunks"),
+                      status=stats.get("status"))
+            stats["metrics"] = {k: m.result.get(k) for k in (
+                "input_tokens", "output_tokens", "llm_calls", "llm_failures",
+                "local_kwh", "est_llm_wh")}
         except store.DailyLimitReached as e:
             print("\nProvider daily limit reached. Progress is saved, rerun later to resume.")
             print(e)
@@ -73,6 +80,9 @@ async def main(files: list[Path], reset: bool, force: bool, limit: int | None) -
     print(dict(counts))
     print("pages:", sum(s.get("pages", 0) for s in state.values()))
     print("cognee seconds:", round(sum(s.get("cognee_s", 0) for s in state.values()), 1))
+    print("llm failures (retries):",
+          sum((s.get("metrics") or {}).get("llm_failures") or 0 for s in state.values()))
+    print("metrics log:", metrics.RUNS_FILE)
     if stopped_by_limit:
         print("Stopped early by the daily limit.")
     print("progress file:", STATE)

@@ -6,13 +6,11 @@ Prints the raw search result shape so we can format context correctly.
 """
 import asyncio
 
-from dotenv import load_dotenv
-
-load_dotenv()  # must run before cognee is imported
+from research import config  # loads .env, must come before cognee
 
 import cognee  # noqa: E402
-cognee.config.system_root_directory("D:/cg/system")
-cognee.config.data_root_directory("D:/cg/data")
+cognee.config.system_root_directory((config.COGNEE_ROOT / "system").as_posix())
+cognee.config.data_root_directory((config.COGNEE_ROOT / "data").as_posix())
 
 try:
     from cognee import SearchType  # noqa: E402

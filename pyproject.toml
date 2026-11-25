@@ -18,6 +18,7 @@ dependencies = [
     "fastapi==0.142.2",
     "uvicorn==0.54.0",
     "python-dotenv==1.2.3",
+    "codecarbon==3.3.3",
     # not pinned yet, pin after the first end-to-end run
     "requests",
 ]
