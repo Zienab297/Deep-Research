@@ -1,0 +1,44 @@
+{
+  "papers": [
+    {
+      "id": "2609.36550v1",
+      "file": "arxiv_2609.36550v1.pdf",
+      "title": null,
+      "sha256": null,
+      "pages": null,
+      "chunks": null
+    },
+    {
+      "id": "2609.37171v1",
+      "file": "arxiv_2609.37171v1.pdf",
+      "title": null,
+      "sha256": null,
+      "pages": null,
+      "chunks": null
+    },
+    {
+      "id": "2609.34179v1",
+      "file": "arxiv_2609.34179v1.pdf",
+      "title": null,
+      "sha256": null,
+      "pages": null,
+      "chunks": null
+    },
+    {
+      "id": "2609.37469v1",
+      "file": "arxiv_2609.37469v1.pdf",
+      "title": null,
+      "sha256": null,
+      "pages": null,
+      "chunks": null
+    },
+    {
+      "id": "2609.31397v1",
+      "file": "arxiv_2609.31397v1.pdf",
+      "title": null,
+      "sha256": null,
+      "pages": null,
+      "chunks": null
+    }
+  ]
+}
