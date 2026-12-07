@@ -1,0 +1,44 @@
+{
+  "papers": [
+    {
+      "id": "2609.37171v1",
+      "file": "arxiv_2609.37171v1.pdf",
+      "title": "Bridging Semantic Gaps in RAG through Generated Context Knowledge Fusion",
+      "sha256": "49a188b8194f521cd68dda60f9d38986971312f2267a61f7931e241e1a270b50",
+      "pages": 13,
+      "chunks": 18
+    },
+    {
+      "id": "2611.19900v1",
+      "file": "arxiv_2611.19900v1.pdf",
+      "title": "Attribute or Abstain: Evaluating Evidence-Grounded Retrieval on the Low-Resource African Business Web",
+      "sha256": "d5dbde52686eeb1e7cf14bfc8d3e8f747ea1610140ba1db58e71cd39f9f2824a",
+      "pages": 8,
+      "chunks": 21
+    },
+    {
+      "id": "2611.26398v1",
+      "file": "arxiv_2611.26398v1.pdf",
+      "title": "Democratizing Cross-Project Knowledge for Transforming Water Governance and Climate Resilience: an Agentic AI Ecosystem",
+      "sha256": "29e57c4c590ee0e8275b0c3ac2958053762d5fd23861151c21024695a574d59c",
+      "pages": 8,
+      "chunks": 17
+    },
+    {
+      "id": "2611.40576v1",
+      "file": "arxiv_2611.40576v1.pdf",
+      "title": "Finbot: From Payment Ambiguity to Evidence-Grounded Answers",
+      "sha256": "a6ec3a9ebb661aa7a69e1d316cce6463298722fc5ec05761bea42ce5282d7ae7",
+      "pages": 9,
+      "chunks": 26
+    },
+    {
+      "id": "2611.37140v1",
+      "file": "arxiv_2611.37140v1.pdf",
+      "title": "The Resolution Blind Spot: How Proxy Metrics and LLM-as-a-Judge Mask Forgetting and Reject Pareto-Superior Models in Low-Resource 7B Fine-Tuning",
+      "sha256": "dacd86d797fd66465d32638172f9ec04e135bef8e5953ca324a8f2fc3f2410bc",
+      "pages": 8,
+      "chunks": 23
+    }
+  ]
+}
