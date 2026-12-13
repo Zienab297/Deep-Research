@@ -44,6 +44,23 @@ COGNEE_ROOT = Path(os.getenv("COGNEE_ROOT", _DEFAULT_COGNEE_ROOT))
 # One Cognee dataset per workspace. Sprint 1 uses a single default workspace.
 DEFAULT_WORKSPACE = os.getenv("WORKSPACE", "ws_default")
 
+# Answer generation (generation/answer.py): OpenRouter through LiteLLM.
+# GENERATION_MODEL is the OpenRouter name without the "openrouter/" prefix.
+GENERATION_MODEL = os.getenv("GENERATION_MODEL", "openai/gpt-4o-mini")
+GENERATION_ENDPOINT = os.getenv("GENERATION_ENDPOINT", "https://openrouter.ai/api/v1")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.getenv(name, "").strip()
+    return int(raw) if raw else default
+
+
+# Longest answer, in tokens. Also limits what OpenRouter holds back per request.
+ANSWER_MAX_TOKENS = _env_int("ANSWER_MAX_TOKENS", 600)
+# Most tokens (input plus output) one process may spend on answers. 0 turns the cap off.
+SESSION_TOKEN_BUDGET = _env_int("SESSION_TOKEN_BUDGET", 200_000)
+
 # Pages with fewer characters than this after extraction are skipped.
 # Chosen arbitrarily for now, record any change in PROCESS_LOG.md.
 MIN_PAGE_CHARS = 20

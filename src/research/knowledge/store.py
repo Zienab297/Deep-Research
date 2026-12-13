@@ -42,13 +42,23 @@ CHUNKS_STORE_BATCH_SIZE = 100  # data points written to the stores per batch
 # per-minute token limit. Raise it when your provider limits allow.
 COGNIFY_DATA_PER_BATCH = 1
 
-# Best-effort markers for "daily budget used up" in provider error text.
-# Unverified against Cognee's wrapped errors: check the first real one you see.
-_DAILY_LIMIT_MARKERS = ("per day", "(tpd)", "(rpd)")
+# Markers, in lower case, for "the provider will refuse every call until something
+# changes": a daily token limit, or no credits left (HTTP 402). Best effort: add the
+# text of any new error you meet.
+_BUDGET_MARKERS = (
+    "per day",
+    "(tpd)",
+    "(rpd)",
+    "paymentrequired",
+    "requires payment",
+    "budget is exhausted",
+    "in_flight_budget",
+)
 
 
-class DailyLimitReached(RuntimeError):
-    """The provider's daily budget is used up, so retrying today is pointless."""
+class BudgetExhausted(RuntimeError):
+    """The provider's daily limit or the account's credits are used up, so more calls
+    would only fail until the limit resets or credits are added."""
 
 
 # --- Setup ---------------------------------------------------------------------
@@ -78,9 +88,9 @@ def _check_mode(mode: str) -> None:
         raise ValueError(f"mode must be one of {INGEST_MODES}, got {mode!r}")
 
 
-def _daily_limit_hit(obj) -> bool:
+def _budget_exhausted(obj) -> bool:
     text = str(obj).lower()
-    return any(marker in text for marker in _DAILY_LIMIT_MARKERS)
+    return any(marker in text for marker in _BUDGET_MARKERS)
 
 
 # --- Pipelines -----------------------------------------------------------------
@@ -126,7 +136,7 @@ async def index_chunks_only(dataset: str = config.DEFAULT_WORKSPACE):
 async def _run_pipeline(mode: str, dataset: str):
     """Process the dataset's new items in the given mode.
 
-    Raises DailyLimitReached when the provider's daily budget is exhausted.
+    Raises BudgetExhausted when the provider's daily limit or credits are used up.
     """
     try:
         if mode == "chunks":
@@ -136,12 +146,12 @@ async def _run_pipeline(mode: str, dataset: str):
                 datasets=[dataset], data_per_batch=COGNIFY_DATA_PER_BATCH
             )
     except Exception as error:
-        if _daily_limit_hit(error):
-            raise DailyLimitReached(str(error)[:300]) from error
+        if _budget_exhausted(error):
+            raise BudgetExhausted(str(error)[:300]) from error
         raise
 
-    if _daily_limit_hit(result):
-        raise DailyLimitReached(str(result)[:300])
+    if _budget_exhausted(result):
+        raise BudgetExhausted(str(result)[:300])
     return result
 
 
@@ -161,7 +171,7 @@ async def ingest_document(
                cognify_result
       skipped  no chunk could be built (no page reached MIN_PAGE_CHARS)
 
-    Raises DailyLimitReached when the provider's daily budget is exhausted.
+    Raises BudgetExhausted when the provider's daily limit or credits are used up.
     """
     _check_mode(mode)
     pdf_path = Path(pdf_path)

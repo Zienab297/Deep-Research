@@ -3,39 +3,48 @@
   python scripts/search_chunks.py "total due"
   python scripts/search_chunks.py "what accuracy did the bigram tagger get" --top 5
 
-Shows each hit's citation header and the start of its text. Changes nothing, so it is
-safe to run any time after ingestion. Use it to see what the answer step will receive.
+Shows each hit's citation and the start of its text. Changes nothing, so it is safe to
+run any time after ingestion. This is exactly what the answer step receives.
 """
 import argparse
 import asyncio
 
 from research import config  # loads .env, must come before cognee
-from research.knowledge import store  # noqa: F401  (points Cognee at COGNEE_ROOT)
+from research.retrieval.citations import RetrievedChunk, header_loss_rate
+from research.retrieval.search import retrieve
 
-import cognee  # noqa: E402
+PREVIEW_CHARS = 200
 
-try:
-    from cognee import SearchType  # noqa: E402
-except ImportError:
-    from cognee.api.v1.search import SearchType  # noqa: E402
+
+def format_hit(rank: int, chunk: RetrievedChunk) -> str:
+    """One hit: rank and citation, then a one-line text preview."""
+    if chunk.citation is None:
+        title = "(header could not be read)"
+    else:
+        title = chunk.citation.label()
+        if chunk.citation.section:
+            title += f"  [{chunk.citation.section}]"
+    preview = chunk.text[:PREVIEW_CHARS].replace("\n", " ")
+    return f"{rank}. {title}\n   {preview}\n"
 
 
 async def main(query: str, top: int, dataset: str) -> None:
-    hits = await cognee.search(
-        query_text=query, query_type=SearchType.CHUNKS, datasets=[dataset], top_k=top
-    )
-    print(f"{len(hits)} hit(s) for: {query!r}\n")
-    for i, h in enumerate(hits, 1):
-        text = h.get("text", "") if isinstance(h, dict) else repr(h)
-        header, _, body = text.partition("\n")
-        print(f"{i}. {header}")
-        print(f"   {body[:200].replace(chr(10), ' ')}\n")
+    chunks = await retrieve(query, top_k=top, dataset=dataset)
+    print(f"{len(chunks)} hit(s) for: {query!r}\n")
+    for rank, chunk in enumerate(chunks, start=1):
+        print(format_hit(rank, chunk))
+    if chunks:
+        print(f"headers lost: {header_loss_rate(chunks):.0%}")
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("query")
+    parser.add_argument("--top", type=int, default=3)
+    parser.add_argument("--dataset", default=config.DEFAULT_WORKSPACE)
+    return parser.parse_args()
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser()
-    ap.add_argument("query")
-    ap.add_argument("--top", type=int, default=3)
-    ap.add_argument("--dataset", default=config.DEFAULT_WORKSPACE)
-    a = ap.parse_args()
-    asyncio.run(main(a.query, a.top, a.dataset))
+    args = parse_args()
+    asyncio.run(main(args.query, args.top, args.dataset))
