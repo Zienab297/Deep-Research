@@ -11,7 +11,7 @@ import io
 import json
 from pathlib import Path
 
-import fitz  # pymupdf
+import pymupdf
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
@@ -142,7 +142,7 @@ def make_scan():
     jpg = io.BytesIO()
     page.save(jpg, format="JPEG", quality=70)
 
-    doc = fitz.open()
+    doc = pymupdf.open()
     p = doc.new_page(width=595, height=842)
     p.insert_image(p.rect, stream=jpg.getvalue())
     doc.save(str(OUT / "scan_lease_memo.pdf"))

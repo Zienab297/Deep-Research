@@ -102,6 +102,70 @@ Only the folders needed for the current sprint are built. The MVP currently uses
 
 ---
 
+## Branching and Workflow
+
+**Principle:** `main` always runs and always passes the eval. Components that must earn their place get their own `exp/` branch, and are merged only if the numbers justify it.
+
+### Branch types
+
+|Prefix|Use|Merge rule|
+|---|---|---|
+|`main`|Stable line. No direct commits.|Pull request only|
+|`chore/`|Setup, tooling, repo hygiene|Pull request|
+|`feat/`|Planned work, one branch per day or small group of days|Pull request, tests pass, eval re-run if retrieval, answers, or ingestion changed|
+|`exp/`|Components under test (provider comparison, table index, router, research loop)|Merge only if it wins on accuracy, tokens, time, or energy, net of its own cost. Otherwise leave unmerged and record the numbers in `PROCESS_LOG.md`|
+|`release/`|Final evaluation and docs|Pull request, then tag|
+
+### Branches by sprint
+
+|Branch|Days|Contents|Merge condition|
+|---|---|---|---|
+|`chore/day0-setup`|0|PROCESS_LOG.md, metrics schema, CodeCarbon wrapper, `.gitattributes`, env-driven `COGNEE_ROOT`, version pin|One logged call produces every metrics field|
+|`exp/day1-provider-compare`|1|Groq vs OpenRouter ingestion test|Decision and numbers recorded|
+|`feat/day1-ingestion`|1|Retry counting, daily-limit markers, caption check on real papers|One paper ingests with few retries|
+|`feat/day2-retrieval`|2|`retrieval.py`, citation parser for `pages a-b \| section:` headers|Correct file and page citations|
+|`feat/day3-answer`|3|`answer.py`, streaming, not-found short-circuit|Unanswerable questions get the exact reply|
+|`feat/day4-eval-harness`|4|`run_eval.py`, figure questions, accuracy and Wh per type|One command prints scores and saves the run|
+|`feat/day5-api`|5|FastAPI routes, baseline run, failure labels|Merge, then tag `baseline-v1`|
+|`exp/day8-table-index`|8 to 9|Table parsing and `table_search`|Beats baseline on table questions per Wh|
+|`exp/day10-router`|10 to 11|Jev router, light index|Wins on tokens, time, or energy, net of router cost|
+|`feat/day12-summarize`|12|Summarize template, 3 eval checks|Checks pass|
+|`exp/day14-research-loop`|14 to 18|LangGraph loop, caps, compression|Wins on accuracy per Wh for cross-document questions|
+|`feat/day19-extract`|19|Extraction with source page per value|5 checks pass|
+|`feat/day20-isolation`|20|Workspaces, quotas|Isolation tests pass|
+|`feat/day21-discover-papers`|21|Paper search, cache, external label|Recent related papers returned|
+|`feat/day22-discover-code`|22|GitHub MCP, property checks|Checks pass|
+|`feat/day25-backend`|25 to 26|Routes, job queue, auth, storage backends|Isolation tests still pass|
+|`feat/day27-frontend`|27 to 28|Web UI|Citations and streaming work|
+|`feat/day29-containers`|29|Dockerfiles, compose, volumes|Fresh `docker compose up` works|
+|`feat/day30-ci-gate`|30|Actions, eval and energy gate|Gate fails on a deliberate regression|
+|`feat/day31-observability-deploy`|31|Traces, energy panel, cloud deploy|Live smoke test passes|
+|`feat/day32-hardening`|32|Errors, limits, demo|None|
+|`release/day33-final-eval`|33 to 34|Final eval, sustainability table, clean-checkout test|Tag `sprint-4`|
+
+### Tags
+
+`baseline-v1` (end of Day 5), then `sprint-1` to `sprint-4`. The CI regression gate (Day 30) compares against `baseline-v1`.
+
+### Rules
+
+1. Branch from the latest `main`, and keep branches to a few days.
+2. Merge `main` into long-lived `exp/` branches weekly so they don't drift.
+3. Every pull request carries its metrics row: accuracy, Wh per correct answer (measured and estimated kept separate), tokens, and latency.
+4. Never merge an `exp/` branch without its numbers in the PR.
+5. Commit messages state what changed and why, in the imperative.
+
+### Start a new piece of work
+
+```bash
+git switch main && git pull
+git switch -c feat/day2-retrieval
+# work, commit, push
+git push -u origin feat/day2-retrieval
+```
+
+---
+
 ## Setup
 
 > To be filled in as the project develops.
@@ -197,7 +261,3 @@ Failure causes are labeled per run: retrieval miss, table garbled, OCR error, sy
 |Cross-user data leakage|Per-user datasets and isolation tests before any public launch|
 
 ---
-
-## Roadmap
-
-See [[Sprints Plan]].
