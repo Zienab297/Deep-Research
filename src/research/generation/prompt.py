@@ -12,8 +12,10 @@ SYSTEM_PROMPT = (
     "1. Use only facts stated in the excerpts. Never use outside knowledge.\n"
     "2. After each fact, cite its source exactly as written in its brackets, "
     "for example [report.pdf, page 2].\n"
-    "3. If the excerpts do not contain the answer, reply with exactly this sentence "
-    f"and nothing else: {NOT_FOUND}"
+    "3. If the excerpts do not state the specific fact asked for, reply with exactly this "
+    f"sentence and nothing else: {NOT_FOUND}\n"
+    "An excerpt that merely mentions the same topic is not enough: if the number, name, "
+    "date or address asked for is not written in the excerpts, use that sentence."
 )
 
 

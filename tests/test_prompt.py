@@ -40,3 +40,7 @@ def test_is_not_found_ignores_case_and_a_final_period():
 def test_is_not_found_rejects_real_answers():
     assert not is_not_found("The total is 2,517.12 [inv.pdf, page 1].")
     assert not is_not_found("not found in your documents, but the total might be 2,517.12")
+
+
+def test_system_prompt_says_a_related_topic_is_not_enough():
+    assert "merely mentions the same topic" in SYSTEM_PROMPT
